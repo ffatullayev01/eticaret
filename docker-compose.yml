@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: eticaret-db
+    environment:
+      POSTGRES_DB: eticaret
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - eticaret-network
+
+  backend:
+    build: .
+    container_name: eticaret-backend
+    ports:
+      - "8080:8080"
+    environment:
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/eticaret
+    depends_on:
+      - postgres
+    networks:
+      - eticaret-network
+
+  frontend:
+    build:
+      context: C:\Users\f-fat\IdeaProjects\eticaret-frontend
+      dockerfile: Dockerfile
+    container_name: eticaret-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - eticaret-network
+
+volumes:
+  postgres_data:
+
+networks:
+  eticaret-network:
+    driver: bridge
